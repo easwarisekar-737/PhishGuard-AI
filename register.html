@@ -1,0 +1,387 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI | Create Account</title>
+
+    <!-- SAME FAVICON AS HOME, LOGIN AND DASHBOARD -->
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='images/phishguard-logo.png') }}?v=10">
+    <meta name="theme-color" content="#050d1d">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #050d1d;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 20px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #101c32;
+            border: 1px solid #243653;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .left-panel {
+            padding: 55px 40px;
+            background: linear-gradient(145deg, #0b1c36, #102b4c);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .brand {
+            color: #38bdf8;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .left-panel h1 {
+            font-size: 37px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .left-panel h1 span {
+            color: #38bdf8;
+        }
+
+        .left-panel > p {
+            color: #a8bad0;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin: 15px 0;
+            color: #d5e4f5;
+        }
+
+        .feature-icon {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #123e60;
+            color: #38bdf8;
+            border-radius: 9px;
+            font-size: 17px;
+        }
+
+        .right-panel {
+            padding: 45px 40px;
+        }
+
+        .right-panel h2 {
+            font-size: 29px;
+            margin-bottom: 9px;
+        }
+
+        .subtitle {
+            color: #91a4bd;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .message {
+            padding: 11px 13px;
+            margin-bottom: 12px;
+            background: #4c1d2a;
+            border: 1px solid #9f3549;
+            border-radius: 7px;
+            color: #fecaca;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 8px;
+            color: #dce8f7;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #344966;
+            border-radius: 8px;
+            background: #091426;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+
+        input::placeholder {
+            color: #70839d;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #38bdf8;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            user-select: none;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #0284c7, #06b6d4);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(6, 182, 212, 0.25);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 23px;
+            color: #91a4bd;
+            font-size: 14px;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 25px;
+            color: #91a4bd;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        @media (max-width: 750px) {
+            .register-container {
+                grid-template-columns: 1fr;
+                max-width: 480px;
+            }
+
+            .left-panel {
+                padding: 30px;
+            }
+
+            .left-panel h1 {
+                font-size: 29px;
+            }
+
+            .left-panel > p {
+                margin-bottom: 15px;
+            }
+
+            .right-panel {
+                padding: 35px 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <div class="left-panel">
+
+            <div class="brand">PhishGuard AI</div>
+
+            <h1>
+                Secure Your Digital World with
+                <span>AI Protection.</span>
+            </h1>
+
+            <p>
+                Create your account and take the first step towards
+                smarter email security with AI-powered phishing detection.
+            </p>
+
+            <div class="feature">
+                <div class="feature-icon">✓</div>
+                <span>AI-Powered Email Detection</span>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">✓</div>
+                <span>Real-Time Threat Analysis</span>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">✓</div>
+                <span>Secure Account Access</span>
+            </div>
+
+        </div>
+
+        <div class="right-panel">
+
+            <h2>Create Account</h2>
+
+            <p class="subtitle">
+                Join PhishGuard AI and protect your inbox.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="message">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+
+                <label>Full Name</label>
+                <input
+                    type="text"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+
+                <label>Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    placeholder="Create a username"
+                    autocomplete="username"
+                    required
+                >
+
+                <label>Email Address</label>
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+
+                <label>Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Create a password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <span class="toggle-password"
+                          onclick="togglePassword('password', this)">
+                        SHOW
+                    </span>
+                </div>
+
+                <label>Confirm Password</label>
+
+                <div class="password-wrapper">
+                    <input
+                        type="password"
+                        name="confirm_password"
+                        id="confirm_password"
+                        placeholder="Confirm your password"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <span class="toggle-password"
+                          onclick="togglePassword('confirm_password', this)">
+                        SHOW
+                    </span>
+                </div>
+
+                <button type="submit">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <p class="login-link">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Login</a>
+            </p>
+
+            <a href="/" class="back-home">← Back to Home</a>
+
+        </div>
+
+    </div>
+
+    <script>
+        function togglePassword(id, button) {
+            const input = document.getElementById(id);
+
+            if (input.type === "password") {
+                input.type = "text";
+                button.textContent = "HIDE";
+            } else {
+                input.type = "password";
+                button.textContent = "SHOW";
+            }
+        }
+    </script>
+
+</body>
+</html>

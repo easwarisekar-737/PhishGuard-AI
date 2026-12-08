@@ -1,0 +1,1004 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishGuard AI | Dashboard</title>
+
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='images/phishguard-logo.png') }}?v=10">
+
+    <meta name="theme-color" content="#050d1d">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #050d1d;
+            color: #f8fafc;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        button { cursor: pointer; border: none; }
+
+        /* LAYOUT */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background: #0b1427;
+            border-right: 1px solid #203451;
+            padding: 25px 17px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            color: #38bdf8;
+            padding: 8px 10px 35px;
+        }
+
+        .brand span { color: white; }
+
+        .nav-label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            padding: 15px 12px 8px;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 14px;
+            border-radius: 9px;
+            color: #aebdd1;
+            margin: 5px 0;
+            font-size: 14px;
+            transition: 0.25s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #142d4c;
+            color: #38bdf8;
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 25px;
+            left: 17px;
+            right: 17px;
+        }
+
+        .logout {
+            display: block;
+            background: #351b27;
+            color: #fda4af;
+            padding: 13px;
+            border-radius: 9px;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.25s;
+        }
+
+        .logout:hover { background: #542333; }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 32px 4% 50px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+            letter-spacing: -0.5px;
+        }
+
+        .muted {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 7px;
+            line-height: 1.6;
+        }
+
+        .user-chip {
+            background: #122b4b;
+            border: 1px solid #28517d;
+            color: #bfdbfe;
+            padding: 11px 17px;
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        /* CARDS */
+        .card {
+            background: linear-gradient(145deg, #111e35, #0d192d);
+            border: 1px solid #263c5c;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+            transition: border-color 0.25s;
+        }
+
+        .card:hover { border-color: #36577e; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #94a3b8;
+            letter-spacing: 0.7px;
+            font-weight: bold;
+        }
+
+        .stat-card h2 {
+            font-size: 35px;
+            margin: 14px 0 7px;
+        }
+
+        .stat-card small { color: #64748b; }
+
+        .blue { color: #60a5fa; }
+        .green { color: #4ade80; }
+        .red { color: #f87171; }
+        .yellow { color: #facc15; }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        /* ANALYTICS */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .chart-row {
+            margin: 20px 0;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 9px;
+        }
+
+        .bar-bg {
+            height: 10px;
+            background: #26364e;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.4s;
+        }
+
+        .safe-bar, .low-bar { background: #22c55e; }
+        .phish-bar, .high-bar { background: #ef4444; }
+        .medium-bar { background: #eab308; }
+
+        /* EMAIL SCANNER */
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 17px;
+            border-radius: 10px;
+            border: 1px solid #344b6b;
+            background: #091426;
+            color: white;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        textarea::placeholder { color: #70839d; }
+
+        textarea:focus,
+        input:focus,
+        select:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+        }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            margin: 8px 6px 0 0;
+            transition: 0.25s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.15);
+        }
+
+        .primary {
+            background: linear-gradient(90deg, #0284c7, #06b6d4);
+            color: white;
+        }
+
+        .secondary { background: #334155; color: white; }
+        .danger { background: #991b1b; color: white; }
+        .success { background: #15803d; color: white; }
+
+        /* RESULTS */
+        .result-box {
+            border: 1px solid #344b6d;
+            background: #091426;
+            border-radius: 11px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            margin: 14px 0;
+            font-size: 14px;
+        }
+
+        .result-item strong {
+            color: #94a3b8;
+            margin-right: 8px;
+        }
+
+        .result-list {
+            padding-left: 22px;
+            color: #cbd5e1;
+            line-height: 1.9;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pill.safe, .pill.low {
+            background: #123b2d;
+            color: #4ade80;
+        }
+
+        .pill.phishing, .pill.high {
+            background: #481e29;
+            color: #fca5a5;
+        }
+
+        .pill.medium {
+            background: #453619;
+            color: #facc15;
+        }
+
+        /* FILTER */
+        .filter-form {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #344b6b;
+            border-radius: 8px;
+            background: #091426;
+            color: white;
+            outline: none;
+        }
+
+        /* HISTORY TABLE */
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 16px 12px;
+            border-bottom: 1px solid #26364e;
+            font-size: 13px;
+        }
+
+        th { color: #7dd3fc; font-weight: 600; }
+        td { color: #cbd5e1; }
+        tbody tr:hover { background: #14233a; }
+
+        .empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 35px;
+        }
+
+        /* FLASH MESSAGES */
+        .flash {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            background: #123b2d;
+            color: #bbf7d0;
+            border: 1px solid #22c55e;
+        }
+
+        .flash.error,
+        .flash.danger {
+            background: #451a1a;
+            color: #fecaca;
+            border-color: #ef4444;
+        }
+
+        .flash.warning {
+            background: #453619;
+            color: #fef08a;
+            border-color: #eab308;
+        }
+
+        .disclaimer {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 18px;
+        }
+
+        /* TABLET */
+        @media(max-width: 950px) {
+            .sidebar { width: 200px; }
+
+            .main {
+                margin-left: 200px;
+                width: calc(100% - 200px);
+            }
+
+            .filter-form { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* MOBILE */
+        @media(max-width: 650px) {
+            .layout { display: block; }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 14px;
+            }
+
+            .brand { padding: 5px 5px 13px; }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .nav-label,
+            .sidebar-bottom { display: none; }
+
+            .nav-link {
+                white-space: nowrap;
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .main {
+                margin: 0;
+                width: 100%;
+                padding: 20px 14px;
+            }
+
+            .topbar h1 { font-size: 22px; }
+
+            .stats,
+            .analytics-grid,
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .card { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛡️ PhishGuard <span>AI</span>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+
+        <nav>
+            <a href="#overview" class="nav-link active">▦ Overview</a>
+            <a href="#scanner" class="nav-link">⌕ Email Scanner</a>
+            <a href="#analytics" class="nav-link">▥ Analytics</a>
+            <a href="#history" class="nav-link">◷ Analysis History</a>
+        </nav>
+
+        <div class="nav-label">Account</div>
+
+        <nav>
+            <a href="#profile" class="nav-link">◉ My Account</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}" class="logout">
+                ↪ Logout
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOP BAR -->
+        <div class="topbar" id="overview">
+
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p class="muted">
+                    Monitor and analyze your email security.
+                </p>
+            </div>
+
+            <div class="user-chip" id="profile">
+                👤 {{ full_name or username or "User" }}
+            </div>
+
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- STATISTICS -->
+        <section class="stats">
+
+            <div class="card stat-card">
+                <div class="label">TOTAL ANALYSES</div>
+                <h2 class="blue">{{ stats.total }}</h2>
+                <small>Emails analyzed</small>
+            </div>
+
+            <div class="card stat-card">
+                <div class="label">SAFE EMAILS</div>
+                <h2 class="green">{{ stats.safe }}</h2>
+                <small>Classified as safe</small>
+            </div>
+
+            <div class="card stat-card">
+                <div class="label">PHISHING EMAILS</div>
+                <h2 class="red">{{ stats.phishing }}</h2>
+                <small>Classified as phishing</small>
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="analytics-grid" id="analytics">
+
+            <div class="card">
+                <h2 class="section-title">Email Classification</h2>
+
+                <div class="chart-row">
+                    <div class="chart-label">
+                        <span>Safe Emails</span>
+                        <strong>{{ stats.safe }}</strong>
+                    </div>
+
+                    <div class="bar-bg">
+                        <div class="bar safe-bar"
+                             style="width:{{ (stats.safe / stats.total * 100) if stats.total else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <div class="chart-label">
+                        <span>Phishing Emails</span>
+                        <strong>{{ stats.phishing }}</strong>
+                    </div>
+
+                    <div class="bar-bg">
+                        <div class="bar phish-bar"
+                             style="width:{{ (stats.phishing / stats.total * 100) if stats.total else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Risk Distribution</h2>
+
+                <div class="chart-row">
+                    <div class="chart-label">
+                        <span>High Risk</span>
+                        <strong>{{ stats.high }}</strong>
+                    </div>
+
+                    <div class="bar-bg">
+                        <div class="bar high-bar"
+                             style="width:{{ (stats.high / stats.total * 100) if stats.total else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <div class="chart-label">
+                        <span>Medium Risk</span>
+                        <strong>{{ stats.medium }}</strong>
+                    </div>
+
+                    <div class="bar-bg">
+                        <div class="bar medium-bar"
+                             style="width:{{ (stats.medium / stats.total * 100) if stats.total else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <div class="chart-label">
+                        <span>Low Risk</span>
+                        <strong>{{ stats.low }}</strong>
+                    </div>
+
+                    <div class="bar-bg">
+                        <div class="bar low-bar"
+                             style="width:{{ (stats.low / stats.total * 100) if stats.total else 0 }}%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- EMAIL SCANNER -->
+        <section class="card" id="scanner">
+
+            <h2 class="section-title">⌕ AI Email Scanner</h2>
+
+            <p class="muted" style="margin-bottom:18px">
+                Paste the email content below to detect potential phishing threats.
+            </p>
+
+            <!-- IMPORTANT: FIELD NAME MUST BE email_text -->
+            <form method="POST" action="{{ url_for('home') }}">
+
+                <textarea
+                    name="email_text"
+                    id="email_text"
+                    placeholder="Paste email subject and message content here..."
+                    required>{{ email_text or '' }}</textarea>
+
+                <button type="submit" class="btn primary">
+                    🔍 Analyze Email
+                </button>
+
+            </form>
+
+            {% if error %}
+                <p class="flash error" style="margin-top:15px">
+                    {{ error }}
+                </p>
+            {% endif %}
+
+            <!-- ANALYSIS RESULT -->
+            {% if result %}
+
+            <div class="result-box">
+
+                <h3 style="margin-bottom:18px">
+                    Analysis Results
+                </h3>
+
+                <div class="result-item">
+                    <strong>Prediction:</strong>
+
+                    {% if result.prediction == "SAFE" %}
+                        <span class="pill safe">
+                            {{ result.prediction }}
+                        </span>
+                    {% else %}
+                        <span class="pill phishing">
+                            {{ result.prediction }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="result-item">
+                    <strong>Risk Level:</strong>
+
+                    {% if result.risk == "HIGH" %}
+                        <span class="pill high">{{ result.risk }}</span>
+                    {% elif result.risk == "MEDIUM" %}
+                        <span class="pill medium">{{ result.risk }}</span>
+                    {% else %}
+                        <span class="pill low">{{ result.risk }}</span>
+                    {% endif %}
+                </div>
+
+                <h4 style="margin:20px 0 10px">
+                    ⚠ Suspicious Patterns
+                </h4>
+
+                {% if result.patterns %}
+                    <ul class="result-list">
+                        {% for pattern in result.patterns %}
+                            <li>{{ pattern }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="muted">
+                        No known suspicious phrases detected.
+                    </p>
+                {% endif %}
+
+                <h4 style="margin:20px 0 10px">
+                    🔗 URLs Found
+                </h4>
+
+                {% if result.urls %}
+                    <ul class="result-list">
+                        {% for url in result.urls %}
+                            <li>{{ url }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="muted">
+                        No URLs detected.
+                    </p>
+                {% endif %}
+
+                <h4 style="margin:20px 0 10px">
+                    🛡 Safety Recommendations
+                </h4>
+
+                <ul class="result-list">
+                    {% for item in result.recommendations %}
+                        <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+
+                <!-- DOWNLOAD REPORTS -->
+                <div style="margin-top:20px">
+
+                    <!-- PDF DOWNLOAD -->
+                    <form method="POST"
+                          action="{{ url_for('download_pdf') }}"
+                          style="display:inline-block">
+
+                        <input type="hidden"
+                               name="email_text"
+                               value="{{ email_text }}">
+
+                        <input type="hidden"
+                               name="prediction"
+                               value="{{ result.prediction }}">
+
+                        <input type="hidden"
+                               name="risk"
+                               value="{{ result.risk }}">
+
+                        <input type="hidden"
+                               name="patterns"
+                               value="{{ result.patterns | join(', ') }}">
+
+                        <input type="hidden"
+                               name="urls"
+                               value="{{ result.urls | join(', ') }}">
+
+                        <input type="hidden"
+                               name="recommendations"
+                               value="{{ result.recommendations | join(' | ') }}">
+
+                        <button class="btn danger" type="submit">
+                            📄 Download PDF
+                        </button>
+
+                    </form>
+
+                    <!-- TXT DOWNLOAD -->
+                    <form method="POST"
+                          action="{{ url_for('download_report') }}"
+                          style="display:inline-block">
+
+                        <input type="hidden"
+                               name="email_text"
+                               value="{{ email_text }}">
+
+                        <input type="hidden"
+                               name="prediction"
+                               value="{{ result.prediction }}">
+
+                        <input type="hidden"
+                               name="risk"
+                               value="{{ result.risk }}">
+
+                        <input type="hidden"
+                               name="patterns"
+                               value="{{ result.patterns | join(', ') }}">
+
+                        <input type="hidden"
+                               name="urls"
+                               value="{{ result.urls | join(', ') }}">
+
+                        <input type="hidden"
+                               name="recommendations"
+                               value="{{ result.recommendations | join(' | ') }}">
+
+                        <button class="btn secondary" type="submit">
+                            📥 Download TXT
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <p class="disclaimer">
+                    Risk level is a heuristic indicator, not a calibrated probability.
+                    A LOW risk result does not guarantee that an email is safe.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- HISTORY FILTER -->
+        <section class="card" id="history">
+
+            <h2 class="section-title">Analysis History</h2>
+
+            <form method="GET"
+                  action="{{ url_for('home') }}"
+                  class="filter-form">
+
+                <div class="field">
+                    <label>Search by date</label>
+
+                    <input type="date"
+                           name="search_date"
+                           value="{{ search_date }}">
+                </div>
+
+                <div class="field">
+                    <label>Prediction</label>
+
+                    <select name="prediction_filter">
+
+                        <option value="">All Predictions</option>
+
+                        <option value="SAFE"
+                        {% if selected_prediction == "SAFE" %}selected{% endif %}>
+                            Safe Email
+                        </option>
+
+                        <option value="PHISHING"
+                        {% if selected_prediction == "PHISHING" %}selected{% endif %}>
+                            Phishing Email
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Risk Level</label>
+
+                    <select name="risk_filter">
+
+                        <option value="">All Risk Levels</option>
+
+                        <option value="HIGH"
+                        {% if selected_risk == "HIGH" %}selected{% endif %}>
+                            High
+                        </option>
+
+                        <option value="MEDIUM"
+                        {% if selected_risk == "MEDIUM" %}selected{% endif %}>
+                            Medium
+                        </option>
+
+                        <option value="LOW"
+                        {% if selected_risk == "LOW" %}selected{% endif %}>
+                            Low
+                        </option>
+
+                    </select>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn primary">
+                        Apply
+                    </button>
+
+                    <a href="{{ url_for('home') }}"
+                       class="btn secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- HISTORY TABLE -->
+        <section class="card">
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+
+                <div>
+                    <h2 class="section-title" style="margin-bottom:5px">
+                        Recent Analyses
+                    </h2>
+
+                    <p class="muted">
+                        Your latest email analysis records.
+                    </p>
+                </div>
+
+                <a href="{{ url_for('export_csv') }}"
+                   class="btn success">
+                    ↓ Export CSV
+                </a>
+
+            </div>
+
+            {% if history %}
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Prediction</th>
+                            <th>Risk Level</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in history %}
+
+                        <tr>
+
+                            <td>{{ item["created_at"] }}</td>
+
+                            <td>
+                                {% if item["prediction"] == "SAFE" %}
+                                    <span class="pill safe">SAFE</span>
+                                {% else %}
+                                    <span class="pill phishing">PHISHING</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                {% if item["risk"] == "HIGH" %}
+                                    <span class="pill high">HIGH</span>
+
+                                {% elif item["risk"] == "MEDIUM" %}
+                                    <span class="pill medium">MEDIUM</span>
+
+                                {% else %}
+                                    <span class="pill low">LOW</span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <div class="empty">
+                    <h3>No Analysis Records Yet</h3>
+
+                    <p class="muted">
+                        Analyze your first email to see your history here.
+                    </p>
+                </div>
+
+            {% endif %}
+
+            <p class="disclaimer">
+                Analysis history is associated with your account.
+            </p>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="disclaimer">
+            © 2026 PhishGuard AI. AI-Based Phishing Email Detection System.
+            <br>
+            Educational project. Always verify suspicious emails independently.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

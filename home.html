@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishGuard AI | Protect Your Inbox</title>
+
+    <!-- SAME BROWSER TAB ICON -->
+    <link rel="icon" type="image/png"
+          href="{{ url_for('static', filename='images/phishguard-logo.png') }}?v=10">
+
+    <meta name="theme-color" content="#050d1d">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #050d1d;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            width: 100%;
+            min-height: 90px;
+            padding: 15px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #071225;
+            border-bottom: 1px solid #1c3152;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .brand-name {
+            font-size: 30px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -1px;
+        }
+
+        .brand-name span { color: #08baf5; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #e2e8f0;
+            font-size: 17px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover { color: #12baf7; }
+
+        .nav-links .nav-button {
+            background: #087fe0;
+            padding: 17px 28px;
+            border-radius: 13px;
+            color: white;
+            font-weight: 700;
+        }
+
+        .nav-links .nav-button:hover {
+            background: #06a9f5;
+            color: white;
+        }
+
+        /* HERO */
+        .hero {
+            max-width: 1450px;
+            margin: auto;
+            min-height: 690px;
+            padding: 75px 5%;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            align-items: center;
+            gap: 25px;
+            position: relative;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 480px;
+            height: 480px;
+            background: #0757c9;
+            filter: blur(180px);
+            opacity: 0.13;
+            top: 80px;
+            right: 10%;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            color: #29c6ff;
+            border: 1px solid #087fe0;
+            background: rgba(5, 105, 210, 0.12);
+            padding: 14px 22px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 5vw, 70px);
+            line-height: 1.12;
+            letter-spacing: -2px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 span {
+            display: block;
+            background: linear-gradient(90deg, #079cf5, #10d0ed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-description {
+            font-size: 19px;
+            line-height: 1.8;
+            color: #b4c5dc;
+            max-width: 650px;
+            margin-bottom: 35px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            display: inline-block;
+            text-decoration: none;
+            padding: 18px 32px;
+            border-radius: 13px;
+            font-size: 18px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .primary-button {
+            color: white;
+            background: linear-gradient(100deg, #087fe0, #0758e9);
+            box-shadow: 0 8px 30px rgba(0, 105, 255, 0.18);
+        }
+
+        .primary-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 145, 255, 0.35);
+        }
+
+        .secondary-button {
+            color: white;
+            border: 1px solid #315274;
+            background: rgba(9, 23, 46, 0.7);
+        }
+
+        .secondary-button:hover {
+            border-color: #0aaef5;
+            color: #16c5ff;
+        }
+
+        /* HERO IMAGE */
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-visual img {
+            width: 100%;
+            max-width: 610px;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 0 35px rgba(0, 110, 255, 0.22));
+            animation: floatImage 5s ease-in-out infinite;
+        }
+
+        @keyframes floatImage {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* SECURITY OVERVIEW */
+        .overview {
+            max-width: 1300px;
+            margin: 10px auto 90px;
+            padding: 35px;
+            width: 90%;
+            background: linear-gradient(135deg, #0d2343, #08172e);
+            border: 1px solid #174878;
+            border-radius: 25px;
+            box-shadow: 0 15px 60px rgba(0, 75, 180, 0.12);
+        }
+
+        .overview-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .overview-heading h2 { font-size: 25px; }
+
+        .system-status {
+            color: #31e69b;
+            font-size: 17px;
+        }
+
+        .overview-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: rgba(3, 15, 34, 0.75);
+            border: 1px solid #173b68;
+            border-radius: 18px;
+            padding: 30px 15px;
+        }
+
+        .overview-item {
+            text-align: center;
+            padding: 15px;
+            border-right: 1px solid #25466d;
+        }
+
+        .overview-item:last-child { border-right: none; }
+
+        .overview-item .number {
+            font-size: 35px;
+            font-weight: 800;
+            color: #12baf7;
+            margin-bottom: 10px;
+        }
+
+        .overview-item p {
+            color: #b8cbe2;
+            font-size: 16px;
+        }
+
+        /* FEATURES */
+        .features {
+            padding: 70px 5% 100px;
+            text-align: center;
+            background: #081326;
+        }
+
+        .section-tag {
+            color: #12baf7;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 14px;
+        }
+
+        .features h2, .how-it-works h2 {
+            font-size: 38px;
+            margin: 18px 0;
+        }
+
+        .section-description {
+            color: #a9bad0;
+            font-size: 17px;
+            line-height: 1.7;
+            max-width: 650px;
+            margin: 0 auto 45px;
+        }
+
+        .feature-grid {
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .feature-card {
+            background: linear-gradient(145deg, #102440, #0a172c);
+            border: 1px solid #1c3a60;
+            border-radius: 18px;
+            padding: 32px 25px;
+            text-align: left;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-7px);
+            border-color: #078fe9;
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 13px;
+        }
+
+        .feature-card p {
+            color: #a9bad0;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* HOW IT WORKS */
+        .how-it-works {
+            padding: 90px 5%;
+            text-align: center;
+        }
+
+        .steps {
+            max-width: 1100px;
+            margin: 45px auto 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .step {
+            padding: 30px;
+            border: 1px solid #1c3a60;
+            border-radius: 18px;
+            background: #0c1b32;
+        }
+
+        .step-number {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #078fe9, #0755d9);
+        }
+
+        .step h3 { margin-bottom: 12px; }
+
+        .step p {
+            color: #a9bad0;
+            line-height: 1.7;
+        }
+
+        /* CTA */
+        .cta {
+            margin: 20px auto 80px;
+            width: 90%;
+            max-width: 1200px;
+            text-align: center;
+            padding: 65px 25px;
+            border-radius: 24px;
+            border: 1px solid #14518b;
+            background: linear-gradient(120deg, #0d2c55, #071a37);
+        }
+
+        .cta h2 {
+            font-size: 34px;
+            margin-bottom: 18px;
+        }
+
+        .cta p {
+            color: #b7c9df;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 28px 5%;
+            text-align: center;
+            color: #8195ae;
+            border-top: 1px solid #1c3152;
+            background: #071225;
+            font-size: 14px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .navbar {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding-top: 55px;
+            }
+
+            .hero-description {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-buttons { justify-content: center; }
+
+            .hero-visual img { max-width: 520px; }
+
+            .feature-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { justify-content: center; }
+
+            .brand-name { font-size: 23px; }
+
+            .nav-links {
+                justify-content: center;
+                gap: 14px;
+            }
+
+            .nav-links a { font-size: 13px; }
+
+            .nav-links .nav-button { padding: 12px 16px; }
+
+            .hero h1 { font-size: 42px; }
+
+            .hero-description { font-size: 16px; }
+
+            .button {
+                padding: 15px 22px;
+                font-size: 16px;
+            }
+
+            .overview { padding: 22px 15px; }
+
+            .overview-content { grid-template-columns: 1fr; }
+
+            .overview-item {
+                border-right: none;
+                border-bottom: 1px solid #25466d;
+            }
+
+            .overview-item:last-child { border-bottom: none; }
+
+            .feature-grid, .steps { grid-template-columns: 1fr; }
+
+            .features h2, .how-it-works h2, .cta h2 {
+                font-size: 29px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <header class="navbar">
+
+        <a href="/" class="brand">
+            <div class="brand-name">
+                PhishGuard <span>AI</span>
+            </div>
+        </a>
+
+        <nav class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="{{ url_for('login') }}">Login</a>
+
+            <a href="{{ url_for('register') }}" class="nav-button">
+                Get Started
+            </a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+
+                <div class="hero-tag">
+                    ✦ AI-POWERED EMAIL SECURITY
+                </div>
+
+                <h1>
+                    Protect Your Inbox.
+                    <span>Stop Phishing.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Detect suspicious emails with intelligent machine learning.
+                    Identify phishing threats, analyze suspicious patterns and
+                    make safer digital decisions with PhishGuard AI.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a href="{{ url_for('register') }}"
+                       class="button primary-button">
+                        Get Started →
+                    </a>
+
+                    <a href="{{ url_for('login') }}"
+                       class="button secondary-button">
+                        Login
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="hero-visual">
+                <img
+                    src="{{ url_for('static', filename='images/phishguard-hero.png') }}"
+                    alt="PhishGuard AI Cybersecurity Protection Illustration">
+            </div>
+
+        </section>
+
+        <!-- SECURITY OVERVIEW -->
+        <section class="overview">
+
+            <div class="overview-heading">
+                <h2>🛡️ Security Overview</h2>
+                <div class="system-status">● System Ready</div>
+            </div>
+
+            <div class="overview-content">
+
+                <div class="overview-item">
+                    <div class="number">AI</div>
+                    <p>Intelligent Email Analysis</p>
+                </div>
+
+                <div class="overview-item">
+                    <div class="number">24/7</div>
+                    <p>Email Threat Monitoring</p>
+                </div>
+
+                <div class="overview-item">
+                    <div class="number">ML</div>
+                    <p>Machine Learning Detection</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FEATURES -->
+        <section class="features" id="features">
+
+            <div class="section-tag">OUR CAPABILITIES</div>
+
+            <h2>Powerful Email Security Features</h2>
+
+            <p class="section-description">
+                PhishGuard AI combines machine learning and intelligent
+                analysis to help identify suspicious email activity.
+            </p>
+
+            <div class="feature-grid">
+
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>AI Email Detection</h3>
+                    <p>
+                        Analyze email content using a trained machine
+                        learning model to classify safe and phishing emails.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔗</div>
+                    <h3>URL Identification</h3>
+                    <p>
+                        Identify URLs contained in email messages
+                        and highlight potentially suspicious links.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Risk Assessment</h3>
+                    <p>
+                        View a risk level based on the model prediction
+                        and detected suspicious indicators.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Analysis Dashboard</h3>
+                    <p>
+                        Review email analysis statistics and
+                        your detection history in one place.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h3>Download Reports</h3>
+                    <p>
+                        Generate downloadable reports of
+                        email analysis results.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <h3>Secure User Access</h3>
+                    <p>
+                        Access your personal email analysis dashboard
+                        through your own account.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="how-it-works" id="how-it-works">
+
+            <div class="section-tag">SIMPLE PROCESS</div>
+
+            <h2>How PhishGuard AI Works</h2>
+
+            <p class="section-description">
+                Analyze suspicious emails in three simple steps.
+            </p>
+
+            <div class="steps">
+
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Enter Your Email</h3>
+                    <p>
+                        Paste the email content you want to analyze
+                        into the email scanner.
+                    </p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>AI Analysis</h3>
+                    <p>
+                        The trained machine learning model
+                        analyzes the email content.
+                    </p>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>View Results</h3>
+                    <p>
+                        Review the prediction, risk level,
+                        suspicious indicators and report.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CALL TO ACTION -->
+        <section class="cta">
+
+            <h2>Secure Your Inbox with PhishGuard AI</h2>
+
+            <p>
+                Start analyzing suspicious emails and make
+                more informed security decisions.
+            </p>
+
+            <a href="{{ url_for('register') }}"
+               class="button primary-button">
+                Get Started Now →
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        © 2026 PhishGuard AI. AI-Powered Email Security.
+    </footer>
+
+</body>
+</html>
